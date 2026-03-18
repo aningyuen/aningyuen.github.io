@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Doll Remix — AR Music</title>
+
+  <!-- MindAR image tracking -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js"></script>
+  <!-- A-Frame (required by MindAR) -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <!-- Tone.js for layered audio -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── UI overlay ── -->
+  <div id="ui">
+    <div id="header">
+      <h1>DOLL REMIX</h1>
+      <p id="status">Point camera at a doll to start</p>
+    </div>
+
+    <!-- Loop status indicators — one per doll -->
+    <div id="loop-grid">
+      <div class="loop-card" id="card-0">
+        <div class="loop-icon">🥁</div>
+        <div class="loop-name">KICK</div>
+        <div class="loop-bar"><div class="loop-fill"></div></div>
+      </div>
+      <div class="loop-card" id="card-1">
+        <div class="loop-icon">🎵</div>
+        <div class="loop-name">HI-HAT</div>
+        <div class="loop-bar"><div class="loop-fill"></div></div>
+      </div>
+      <div class="loop-card" id="card-2">
+        <div class="loop-icon">🎸</div>
+        <div class="loop-name">BASS</div>
+        <div class="loop-bar"><div class="loop-fill"></div></div>
+      </div>
+      <div class="loop-card" id="card-3">
+        <div class="loop-icon">🎹</div>
+        <div class="loop-name">CHORDS</div>
+        <div class="loop-bar"><div class="loop-fill"></div></div>
+      </div>
+      <div class="loop-card" id="card-4">
+        <div class="loop-icon">🎶</div>
+        <div class="loop-name">MELODY</div>
+        <div class="loop-bar"><div class="loop-fill"></div></div>
+      </div>
+      <div class="loop-card" id="card-5">
+        <div class="loop-icon">✨</div>
+        <div class="loop-name">FX</div>
+        <div class="loop-bar"><div class="loop-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="bpm-display">♩ 90 BPM</div>
+  </div>
+
+  <!-- ── Start screen (required: user gesture to unlock audio) ── -->
+  <div id="start-screen">
+    <div id="start-card">
+      <h1>DOLL REMIX</h1>
+      <p>Point your camera at the doll markers to layer musical loops in real time.</p>
+      <p class="hint">Each doll = one loop. More dolls = richer mix.</p>
+      <button id="start-btn">TAP TO BEGIN</button>
+    </div>
+  </div>
+
+  <!-- ── A-Frame AR scene ── -->
+  <!--
+    mindar-image attributes:
+      imageTargetSrc: compiled .mind file containing all 6 marker images
+      maxTrack: how many markers to track simultaneously (set to 6)
+      filterMinCF / filterBeta: smoothing — lower CF = smoother but laggier
+  -->
+  <a-scene
+    mindar-image="imageTargetSrc: targets/targets.mind; maxTrack: 6; filterMinCF: 0.001; filterBeta: 10;"
+    color-space="sRGB"
+    renderer="colorManagement: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-assets>
+      <!-- Preload your 6 loop audio files here.
+           Replace the src paths with your actual audio files.
+           All loops must be the same length (e.g. 4 bars at 90 BPM = ~10.67s).
+           WAV or MP3 both work. Keep files ≤ 2 MB each for mobile. -->
+      <audio id="loop-0" src="audio/kick.mp3"   preload="auto" crossorigin="anonymous"></audio>
+      <audio id="loop-1" src="audio/hihat.mp3"  preload="auto" crossorigin="anonymous"></audio>
+      <audio id="loop-2" src="audio/bass.mp3"   preload="auto" crossorigin="anonymous"></audio>
+      <audio id="loop-3" src="audio/chords.mp3" preload="auto" crossorigin="anonymous"></audio>
+      <audio id="loop-4" src="audio/melody.mp3" preload="auto" crossorigin="anonymous"></audio>
+      <audio id="loop-5" src="audio/fx.mp3"     preload="auto" crossorigin="anonymous"></audio>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <!--
+      Each <a-entity> below corresponds to ONE doll marker (index 0–5).
+      When that marker is detected, the entity becomes visible and
+      our JS listener fires the "targetFound" event.
+
+      The 3D object shown in AR over each doll is a simple colored plane
+      with a pulsing ring — replace with your own 3D model if you like.
+    -->
+
+    <!-- Doll 0 — KICK -->
+    <a-entity mindar-image-target="targetIndex: 0">
+      <a-plane color="#FF6B6B" width="1" height="1" position="0 0 0"
+               material="opacity: 0.85; transparent: true"
+               animation="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear">
+      </a-plane>
+      <a-ring color="#FF6B6B" radius-inner="0.55" radius-outer="0.65" position="0 0 0.01"
+              animation="property: scale; to: 1.3 1.3 1; loop: true; dur: 500; dir: alternate; easing: easeInOutSine">
+      </a-ring>
+      <a-text value="KICK" color="white" align="center" position="0 0 0.02" scale="0.5 0.5 0.5"></a-text>
+    </a-entity>
+
+    <!-- Doll 1 — HI-HAT -->
+    <a-entity mindar-image-target="targetIndex: 1">
+      <a-plane color="#FFD93D" width="1" height="1" position="0 0 0"
+               material="opacity: 0.85; transparent: true"
+               animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear">
+      </a-plane>
+      <a-ring color="#FFD93D" radius-inner="0.55" radius-outer="0.65" position="0 0 0.01"
+              animation="property: scale; to: 1.3 1.3 1; loop: true; dur: 300; dir: alternate; easing: easeInOutSine">
+      </a-ring>
+      <a-text value="HI-HAT" color="#333" align="center" position="0 0 0.02" scale="0.4 0.4 0.4"></a-text>
+    </a-entity>
+
+    <!-- Doll 2 — BASS -->
+    <a-entity mindar-image-target="targetIndex: 2">
+      <a-plane color="#6BCB77" width="1" height="1" position="0 0 0"
+               material="opacity: 0.85; transparent: true"
+               animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear">
+      </a-plane>
+      <a-ring color="#6BCB77" radius-inner="0.55" radius-outer="0.65" position="0 0 0.01"
+              animation="property: scale; to: 1.3 1.3 1; loop: true; dur: 700; dir: alternate; easing: easeInOutSine">
+      </a-ring>
+      <a-text value="BASS" color="white" align="center" position="0 0 0.02" scale="0.5 0.5 0.5"></a-text>
+    </a-entity>
+
+    <!-- Doll 3 — CHORDS -->
+    <a-entity mindar-image-target="targetIndex: 3">
+      <a-plane color="#4D96FF" width="1" height="1" position="0 0 0"
+               material="opacity: 0.85; transparent: true"
+               animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear">
+      </a-plane>
+      <a-ring color="#4D96FF" radius-inner="0.55" radius-outer="0.65" position="0 0 0.01"
+              animation="property: scale; to: 1.3 1.3 1; loop: true; dur: 900; dir: alternate; easing: easeInOutSine">
+      </a-ring>
+      <a-text value="CHORDS" color="white" align="center" position="0 0 0.02" scale="0.4 0.4 0.4"></a-text>
+    </a-entity>
+
+    <!-- Doll 4 — MELODY -->
+    <a-entity mindar-image-target="targetIndex: 4">
+      <a-plane color="#C77DFF" width="1" height="1" position="0 0 0"
+               material="opacity: 0.85; transparent: true"
+               animation="property: rotation; to: 0 360 0; loop: true; dur: 4500; easing: linear">
+      </a-plane>
+      <a-ring color="#C77DFF" radius-inner="0.55" radius-outer="0.65" position="0 0 0.01"
+              animation="property: scale; to: 1.3 1.3 1; loop: true; dur: 600; dir: alternate; easing: easeInOutSine">
+      </a-ring>
+      <a-text value="MELODY" color="white" align="center" position="0 0 0.02" scale="0.4 0.4 0.4"></a-text>
+    </a-entity>
+
+    <!-- Doll 5 — FX -->
+    <a-entity mindar-image-target="targetIndex: 5">
+      <a-plane color="#FF9F1C" width="1" height="1" position="0 0 0"
+               material="opacity: 0.85; transparent: true"
+               animation="property: rotation; to: 0 360 0; loop: true; dur: 3500; easing: linear">
+      </a-plane>
+      <a-ring color="#FF9F1C" radius-inner="0.55" radius-outer="0.65" position="0 0 0.01"
+              animation="property: scale; to: 1.3 1.3 1; loop: true; dur: 400; dir: alternate; easing: easeInOutSine">
+      </a-ring>
+      <a-text value="FX" color="white" align="center" position="0 0 0.02" scale="0.5 0.5 0.5"></a-text>
+    </a-entity>
+
+  </a-scene>
+
+  <script src="app.js"></script>
+</body>
+</html>

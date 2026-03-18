@@ -1,0 +1,206 @@
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Courier New', Courier, monospace;
+  background: #000;
+  color: #fff;
+}
+
+/* ── A-Frame scene sits behind everything ─────────────────────────────────── */
+
+a-scene {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+}
+
+/* ── UI overlay ──────────────────────────────────────────────────────────── */
+
+#ui {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 10;
+  pointer-events: none; /* pass touches through to AR scene */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+
+#header {
+  text-align: center;
+  background: rgba(0,0,0,0.55);
+  border-radius: 12px;
+  padding: 8px 20px;
+  backdrop-filter: blur(6px);
+}
+
+#header h1 {
+  font-size: 1.1rem;
+  letter-spacing: 0.25em;
+  color: #fff;
+}
+
+#status {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.7);
+  margin-top: 2px;
+  min-height: 1.1em;
+}
+
+/* ── Loop grid ───────────────────────────────────────────────────────────── */
+
+#loop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.loop-card {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  backdrop-filter: blur(4px);
+  transition: border-color 0.25s, background 0.25s;
+}
+
+.loop-card.active {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.5);
+}
+
+.loop-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.loop-name {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.6);
+  margin-top: 4px;
+}
+
+/* Animated progress bar at bottom of each card */
+.loop-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.loop-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+/* When active, animate the fill bar across the loop length */
+.loop-card.active .loop-fill {
+  /* 4 bars at 90 BPM = ~10.67 s */
+  animation: loop-progress 10.67s linear infinite;
+  width: 100%;
+}
+
+@keyframes loop-progress {
+  from { width: 0% }
+  to   { width: 100% }
+}
+
+/* ── BPM display ─────────────────────────────────────────────────────────── */
+
+#bpm-display {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.4);
+  background: rgba(0,0,0,0.4);
+  padding: 4px 12px;
+  border-radius: 20px;
+  transition: color 0.05s, transform 0.05s;
+}
+
+#bpm-display.beat {
+  color: rgba(255,255,255,0.9);
+  transform: scale(1.08);
+}
+
+/* ── Start screen ─────────────────────────────────────────────────────────── */
+
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+}
+
+#start-card {
+  max-width: 340px;
+  width: 90%;
+  text-align: center;
+  padding: 32px 24px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  background: rgba(10,10,10,0.9);
+}
+
+#start-card h1 {
+  font-size: 2rem;
+  letter-spacing: 0.3em;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #FF6B6B, #C77DFF, #4D96FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#start-card p {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+#start-card .hint {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 28px;
+}
+
+#start-btn {
+  background: none;
+  border: 2px solid #fff;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  padding: 14px 32px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+
+#start-btn:hover,
+#start-btn:active {
+  background: #fff;
+  color: #000;
+  transform: scale(1.03);
+}
